@@ -1,0 +1,655 @@
+# Advanced Military Remote Sensing GIS Portal (Updated Code)
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Military GIS Intelligence Portal</title>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Globe.gl -->
+<script src="https://cdn.jsdelivr.net/npm/globe.gl"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI', sans-serif;
+}
+
+body{
+background:linear-gradient(135deg,#061006,#0d1b0d,#142814,#081208);
+background-attachment:fixed;
+color:#d7f5d0;
+overflow-x:hidden;
+}
+
+/* HEADER */
+header{
+background:linear-gradient(90deg,#233b1f,#0d140b,#304d28);
+backdrop-filter:blur(6px);
+padding:30px;
+text-align:center;
+border-bottom:3px solid #8fbf26;
+box-shadow:0 0 20px rgba(143,191,38,0.4);
+}
+
+header h1{
+color:#b7ff65;
+font-size:42px;
+letter-spacing:2px;
+text-transform:uppercase;
+}
+
+header p{
+color:#d7f5d0;
+font-size:18px;
+margin-top:10px;
+}
+
+/* NAVIGATION */
+nav{
+display:flex;
+justify-content:center;
+gap:30px;
+padding:15px;
+background:rgba(12,18,12,0.92);
+backdrop-filter:blur(8px);
+border-bottom:1px solid #8fbf26;
+}
+
+nav a{
+color:#b7ff65;
+text-decoration:none;
+font-size:18px;
+transition:0.3s;
+font-weight:bold;
+}
+
+nav a:hover{
+color:white;
+text-shadow:0 0 10px #b7ff65;
+}
+
+/* HERO SECTION */
+.hero{
+height:550px;
+background:url('https://images.unsplash.com/photo-1517976487492-576ea6b2936d?q=80&w=1600') center/cover;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+position:relative;
+}
+
+.hero::before{
+content:'';
+position:absolute;
+inset:0;
+background:rgba(0,0,0,0.65);
+}
+
+.hero-content{
+position:relative;
+z-index:2;
+}
+
+.hero h2{
+font-size:55px;
+color:#b7ff65;
+text-transform:uppercase;
+margin-bottom:20px;
+text-shadow:0 0 15px rgba(183,255,101,0.7);
+}
+
+.hero p{
+font-size:22px;
+color:#ffffff;
+}
+
+/* CONTAINER */
+.container{
+width:90%;
+margin:auto;
+padding:60px 0;
+}
+
+.container h2{
+margin-bottom:25px;
+color:#b7ff65;
+text-transform:uppercase;
+letter-spacing:1px;
+}
+
+/* INTRO CARD */
+.intro-card{
+background:#131a13;
+padding:30px;
+border-left:5px solid #8fbf26;
+border-radius:12px;
+box-shadow:0 0 20px rgba(143,191,38,0.25);
+line-height:1.8;
+font-size:18px;
+}
+
+.intro-card strong{
+color:#b7ff65;
+}
+
+/* CARDS */
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:25px;
+}
+
+.card{
+background:linear-gradient(145deg,#1c2c1c,#101810);
+backdrop-filter:blur(6px);
+padding:25px;
+border-radius:12px;
+border:1px solid #8fbf26;
+box-shadow:0 0 15px rgba(143,191,38,0.25);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 0 25px rgba(183,255,101,0.4);
+}
+
+.card h3{
+color:#b7ff65;
+margin-bottom:15px;
+}
+
+/* MAP */
+#map{
+height:450px;
+border:2px solid #8fbf26;
+border-radius:12px;
+box-shadow:0 0 20px rgba(143,191,38,0.35);
+}
+
+/* GLOBE */
+#globe{
+height:500px;
+border-radius:12px;
+overflow:hidden;
+border:2px solid #8fbf26;
+}
+
+/* RADAR */
+.radar-container{
+display:flex;
+justify-content:center;
+margin-top:30px;
+}
+
+.radar{
+width:360px;
+height:360px;
+border-radius:50%;
+border:3px solid #8fbf26;
+position:relative;
+background:radial-gradient(circle,#1d2a1d,#000);
+overflow:hidden;
+box-shadow:0 0 25px rgba(143,191,38,0.5);
+}
+
+.radar::before{
+content:'';
+position:absolute;
+width:100%;
+height:100%;
+background:conic-gradient(rgba(183,255,101,0.6),transparent);
+animation:spin 4s linear infinite;
+}
+
+@keyframes spin{
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+}
+
+.radar-grid{
+position:absolute;
+width:100%;
+height:100%;
+border-radius:50%;
+background-image:
+radial-gradient(circle at center, transparent 0%, transparent 20%, rgba(183,255,101,0.3) 21%, transparent 22%),
+radial-gradient(circle at center, transparent 0%, transparent 45%, rgba(183,255,101,0.3) 46%, transparent 47%);
+}
+
+/* PROJECTS */
+.project-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:30px;
+}
+
+.project-grid img{
+width:100%;
+border:2px solid #8fbf26;
+border-radius:10px;
+transition:0.3s;
+}
+
+.project-grid img:hover{
+transform:scale(1.03);
+box-shadow:0 0 20px rgba(183,255,101,0.35);
+}
+
+/* GALLERY */
+.gallery{
+display:flex;
+gap:20px;
+flex-wrap:wrap;
+justify-content:center;
+}
+
+.gallery img{
+width:300px;
+border-radius:10px;
+border:2px solid #8fbf26;
+transition:0.3s;
+}
+
+.gallery img:hover{
+transform:scale(1.05);
+box-shadow:0 0 20px rgba(183,255,101,0.35);
+}
+
+/* CONTACT */
+form{
+max-width:500px;
+}
+
+input, textarea{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:none;
+border-radius:6px;
+background:#1d2a1d;
+color:white;
+}
+
+button{
+padding:12px 25px;
+background:#8fbf26;
+color:black;
+border:none;
+cursor:pointer;
+border-radius:6px;
+font-weight:bold;
+transition:0.3s;
+}
+
+button:hover{
+background:#b7ff65;
+}
+
+/* FOOTER */
+footer{
+background:rgba(12,18,12,0.92);
+backdrop-filter:blur(8px);
+text-align:center;
+padding:20px;
+color:#b7ff65;
+border-top:2px solid #8fbf26;
+margin-top:30px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+.hero h2{
+font-size:35px;
+}
+
+.project-grid{
+grid-template-columns:1fr;
+}
+}
+/* MILITARY INTRO SCREEN */
+#introScreen{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:linear-gradient(rgba(0,0,0,0.88), rgba(0,0,0,0.92)),
+url('https://images.unsplash.com/photo-1517841905240-472988babdf9?q=80&w=1600') center/cover;
+display:flex;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:99999;
+animation:fadeOut 1.5s ease forwards;
+animation-delay:5s;
+}
+
+.soldier{
+width:260px;
+height:260px;
+background:url('https://images.unsplash.com/photo-1521412644187-c49fa049e84d?q=80&w=1200') center/cover no-repeat;
+border-radius:20px;
+border:3px solid #b7ff65;
+animation:salute 2s ease-in-out infinite;
+filter:drop-shadow(0 0 25px rgba(183,255,101,0.6));
+}
+
+.welcome-text{
+margin-top:20px;
+text-align:center;
+}
+
+.welcome-text h1{
+font-size:42px;
+color:#b7ff65;
+text-transform:uppercase;
+letter-spacing:3px;
+text-shadow:0 0 20px rgba(183,255,101,0.8);
+}
+
+.welcome-text p{
+font-size:22px;
+margin-top:15px;
+color:white;
+}
+
+.scan-line{
+position:absolute;
+width:100%;
+height:4px;
+background:rgba(183,255,101,0.6);
+box-shadow:0 0 20px rgba(183,255,101,0.8);
+animation:scan 3s linear infinite;
+}
+
+@keyframes salute{
+0%{transform:translateY(0px) rotate(0deg);}
+50%{transform:translateY(-10px) rotate(2deg);}
+100%{transform:translateY(0px) rotate(0deg);}
+}
+
+@keyframes scan{
+0%{top:0;}
+100%{top:100%;}
+}
+
+@keyframes fadeOut{
+0%{opacity:1;visibility:visible;}
+100%{opacity:0;visibility:hidden;}
+}
+
+.camouflage-overlay{
+position:absolute;
+inset:0;
+background:
+radial-gradient(circle at 20% 20%, rgba(60,80,40,0.3), transparent 20%),
+radial-gradient(circle at 80% 40%, rgba(40,60,30,0.3), transparent 20%),
+radial-gradient(circle at 50% 80%, rgba(90,110,50,0.25), transparent 25%);
+pointer-events:none;
+}
+</style>
+</head>
+<body>
+
+<!-- MILITARY INTRO SCREEN -->
+<div id="introScreen">
+<div class="camouflage-overlay"></div>
+<div class="scan-line"></div>
+<div class="soldier"></div>
+<div class="welcome-text">
+<h1>WELCOME COMMANDER</h1>
+<p>Initializing Military GIS Intelligence System...</p>
+<p>Access Granted to Captain Muhammad Wasih Habib</p>
+</div>
+</div>
+
+<header>
+<h1>Military Remote Sensing GIS Portal</h1>
+<p>Satellite Intelligence • Defence Surveillance • Tactical Geospatial Analytics</p>
+</header>
+
+<nav>
+<a href="#about">About</a>
+<a href="#intro">Introduction</a>
+<a href="#map">GIS Map</a>
+<a href="#globe">3D Globe</a>
+<a href="#radar">Radar</a>
+<a href="#projects">Projects</a>
+<a href="#contact">Contact</a>
+</nav>
+
+<section class="hero">
+<div class="hero-content">
+<div style="display:inline-block;padding:12px 25px;border:2px solid #b7ff65;border-radius:10px;background:rgba(0,0,0,0.45);margin-bottom:20px;box-shadow:0 0 20px rgba(183,255,101,0.4);">
+<h3 style="color:#ffffff;letter-spacing:3px;">PAKISTAN DEFENCE INTELLIGENCE NETWORK</h3>
+</div>
+<h2>Military Intelligence & Satellite Surveillance</h2>
+<p>Real-Time Defence Surveillance • Global Military Monitoring • Tactical Command System</p>
+</div>
+</section>
+
+<div class="container" id="intro">
+<h2>Officer Introduction</h2>
+<div class="intro-card">
+<p><strong>Name:</strong> Captain Muhammad Wasih Habib</p>
+<p><strong>Course:</strong> 150 Long Course</p>
+<p><strong>Platoon Commander:</strong> Major Saad</p>
+<p><strong>Company:</strong> PAK BABUR 2</p>
+<p>
+Dedicated military professional specializing in Remote Sensing, GIS Intelligence,
+Satellite Surveillance, and Tactical Geospatial Analysis for defence and strategic operations.
+</p>
+</div>
+</div>
+
+<div class="container" id="about">
+<h2>Military Geospatial Intelligence</h2>
+<div class="cards">
+<div class="card">
+<h3>Satellite Surveillance</h3>
+<p>Track military and reconnaissance satellites in real time.</p>
+</div>
+
+<div class="card">
+<h3>Remote Sensing Operations</h3>
+<p>Analyze terrain, borders, and environmental conditions using Sentinel & Landsat imagery.</p>
+</div>
+
+<div class="card">
+<h3>Tactical GIS Analytics</h3>
+<p>Military spatial intelligence for defence planning and operational strategy.</p>
+</div>
+
+<div class="card">
+<h3>Radar Reconnaissance</h3>
+<p>SAR radar systems for terrain analysis, surveillance, and disaster response.</p>
+</div>
+</div>
+</div>
+
+<div class="container">
+<h2>Interactive Tactical GIS Map</h2>
+<div id="map"></div>
+</div>
+
+<div class="container">
+<h2>Live Military Earth Command Globe</h2>
+<div id="globe"></div>
+</div>
+
+<div class="container" id="radar">
+<h2>Military Radar Monitoring System</h2>
+<div class="radar-container">
+<div class="radar">
+<div class="radar-grid"></div>
+</div>
+</div>
+</div>
+
+<div class="container" id="projects">
+<h2>Defence Remote Sensing Projects</h2>
+<div class="project-grid">
+<img src="https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4">
+<img src="https://images.unsplash.com/photo-1454789548928-9efd52dc4031">
+</div>
+</div>
+
+<div class="container">
+<h2>Military Satellite Image Gallery</h2>
+<div class="gallery">
+<img src="https://images.unsplash.com/photo-1446776811953-b23d57bd21aa">
+<img src="https://images.unsplash.com/photo-1508873696983-2dfd5898f7a6">
+<img src="https://images.unsplash.com/photo-1561449394-8438a0a3d0ec">
+</div>
+</div>
+
+<div class="container" id="contact">
+<h2>Contact Military GIS Lab</h2>
+<form>
+<input type="text" placeholder="Your Name" required>
+<input type="email" placeholder="Email" required>
+<textarea placeholder="Message"></textarea>
+<button type="submit">Send Message</button>
+</form>
+</div>
+
+<div class="container">
+<h2>Mission Control Status</h2>
+<div class="cards">
+<div class="card">
+<h3>Satellite Status</h3>
+<p>ONLINE & ACTIVE</p>
+</div>
+<div class="card">
+<h3>Border Surveillance</h3>
+<p>SECURE</p>
+</div>
+<div class="card">
+<h3>Radar Activity</h3>
+<p>TRACKING TARGETS</p>
+</div>
+<div class="card">
+<h3>Global Tactical Feed</h3>
+<p>LIVE TRANSMISSION ENABLED</p>
+</div>
+</div>
+</div>
+
+<footer>
+<p>
+Military GIS Intelligence Portal | Captain Muhammad Wasih Habib | PAK BABUR 2
+</p>
+</footer>
+
+<script>
+// Voice Welcome
+window.addEventListener('load', () => {
+setTimeout(() => {
+const msg = new SpeechSynthesisUtterance(
+'Welcome Commander. Captain Muhammad Wasih Habib authentication successful. Military GIS Intelligence Portal is now online. Tactical Earth surveillance and satellite command systems activated.'
+);
+msg.rate = 0.9;
+msg.pitch = 1;
+msg.volume = 1;
+speechSynthesis.speak(msg);
+}, 1000);
+});
+// Leaflet Map
+var map = L.map('map').setView([30.0, 70.0], 5);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+maxZoom: 19
+}).addTo(map);
+
+// Military Observation Points
+var markers = L.layerGroup().addTo(map);
+
+var samplePoints = [
+[31.5, 74.3],
+[30.7, 72.5],
+[29.9, 71.5],
+[32.1, 70.5]
+];
+
+samplePoints.forEach(pt => {
+L.marker(pt)
+.bindPopup('Military Satellite Observation Point')
+.addTo(markers);
+});
+
+// ADVANCED LIVE GLOBE SYSTEM
+const globe = Globe()(document.getElementById('globe'))
+.backgroundColor('#000000')
+.globeImageUrl('//unpkg.com/three-globe/example/img/earth-night.jpg')
+.bumpImageUrl('//unpkg.com/three-globe/example/img/earth-topology.png')
+.arcsData([
+{
+startLat: 40.7,
+startLng: -74.0,
+endLat: 19.4,
+endLng: -99.1,
+color: ['red','yellow']
+},
+{
+startLat: 51.5,
+startLng: -0.1,
+endLat: -33.9,
+endLng: 151.2,
+color: ['green','blue']
+}
+])
+.arcColor('color')
+.arcDashLength(0.4)
+.arcDashGap(4)
+.arcDashAnimateTime(2000)
+.arcStroke(1.5)
+.pointOfView({lat:20,lng:0, altitude:3.5})
+.showAtmosphere(true)
+.atmosphereColor('#7CFC00')
+.atmosphereAltitude(0.25)
+.autoRotate(true)
+.autoRotateSpeed(0.8)
+.width(window.innerWidth)
+.height(500);
+
+// Live rotating animation
+setInterval(() => {
+const pov = globe.pointOfView();
+globe.pointOfView({
+lat: pov.lat,
+lng: pov.lng + 1,
+altitude: pov.altitude
+}, 500);
+}, 1200);
+
+// Military alert points
+const gData = [
+{ lat: 33.6844, lng: 73.0479, size: 0.4, color: 'lime' },
+{ lat: 24.8607, lng: 67.0011, size: 0.5, color: 'red' },
+{ lat: 31.5204, lng: 74.3587, size: 0.45, color: 'yellow' }
+];
+
+globe.pointsData(gData)
+.pointAltitude('size')
+.pointColor('color')
+.pointRadius(0.25)
+.pointsMerge(true);
+</script>
+
+</body>
+</html>
+```
